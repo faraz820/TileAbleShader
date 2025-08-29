@@ -1,0 +1,737 @@
+[
+  {
+    "id": "obj-1756018998186-y77p",
+    "name": "Wallpanel_exterior_white_worn",
+    "collapsed": true,
+    "settings": [
+      {
+        "label": "MultiMaksIndex",
+        "max": 255,
+        "min": 0,
+        "step": 1,
+        "type": "number",
+        "value": 0
+      },
+      {
+        "label": "Use Grunge",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Grunge Invert",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Grunge Offset",
+        "max": 1,
+        "min": 0,
+        "step": 0.001,
+        "type": "range",
+        "value": 0.239999995
+      },
+      {
+        "label": "Grunge Contrast",
+        "max": 20,
+        "min": 1,
+        "step": 0.1,
+        "type": "range",
+        "value": 17.3999996
+      },
+      {
+        "label": "Use Triplanar",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Triplanar Invert",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Triplanar Tile",
+        "max": 1,
+        "min": 0,
+        "step": 0.001,
+        "type": "range",
+        "value": 0.128999993
+      },
+      {
+        "label": "Triplanar Offset",
+        "max": 1,
+        "min": 0,
+        "step": 0.001,
+        "type": "range",
+        "value": 0.360000014
+      },
+      {
+        "label": "Triplanar Contrast",
+        "max": 20,
+        "min": 1,
+        "step": 0.1,
+        "type": "range",
+        "value": 20
+      },
+      {
+        "label": "Limit Masks with Height",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Height Invert",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Height Offset",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "range",
+        "value": -0.180000007
+      },
+      {
+        "label": "Height Contrast",
+        "max": 20,
+        "min": 1,
+        "step": 0.1,
+        "type": "range",
+        "value": 13.8000002
+      },
+      {
+        "label": "Use Triplanar 2",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Triplanar 2 Invert",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Triplanar 2 Tile",
+        "max": 1,
+        "min": 0,
+        "step": 0.001,
+        "type": "range",
+        "value": 0.115000002
+      },
+      {
+        "label": "Triplanar 2 Offset",
+        "max": 1,
+        "min": 0,
+        "step": 0.001,
+        "type": "range",
+        "value": 0.202000007
+      },
+      {
+        "label": "Triplanar 2 Contrast",
+        "max": 20,
+        "min": 1,
+        "step": 0.1,
+        "type": "range",
+        "value": 20
+      },
+      {
+        "label": "Use VertexPaint",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "VP Width",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "range",
+        "value": 0.172999993
+      },
+      {
+        "label": "VP Contrast",
+        "max": 5,
+        "min": 1,
+        "step": 0.01,
+        "type": "range",
+        "value": 5
+      },
+      {
+        "label": "VP Mask Tile",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "range",
+        "value": 0.400000006
+      },
+      {
+        "label": "VP Mask Offset",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "range",
+        "value": 0.903999984
+      },
+      {
+        "label": "VP Mask Contrast",
+        "max": 20,
+        "min": 1,
+        "step": 0.1,
+        "type": "range",
+        "value": 8
+      },
+      {
+        "label": "Use Dirt",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Dirt Color",
+        "type": "color",
+        "value": "#635C48"
+      },
+      {
+        "label": "Invert Dirt Height",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Dirt Tile",
+        "max": 1,
+        "min": 0,
+        "step": 0.01,
+        "type": "range",
+        "value": 0.228
+      },
+      {
+        "label": "Dirt Offset",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "range",
+        "value": -0.550000012
+      },
+      {
+        "label": "Dirt Contrast",
+        "max": 10,
+        "min": 1,
+        "step": 0.01,
+        "type": "range",
+        "value": 1.05999994
+      },
+      {
+        "label": "Limit Dirt with Height",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Dirt Height Invert",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Dirt Height Offset",
+        "max": 1,
+        "min": -1,
+        "step": 0.01,
+        "type": "range",
+        "value": 0.100000001
+      },
+      {
+        "label": "Dirt Height Contrast",
+        "max": 20,
+        "min": 1,
+        "step": 0.1,
+        "type": "range",
+        "value": 3.70000005
+      }
+    ]
+  },
+  {
+    "id": "obj-1756460510660",
+    "name": "New Object 2",
+    "collapsed": true,
+    "settings": [
+      {
+        "label": "MultiMaksIndex",
+        "type": "number",
+        "value": 0,
+        "min": 0,
+        "max": 255,
+        "step": 1
+      },
+      {
+        "label": "Use Grunge",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Grunge Invert",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Grunge Offset",
+        "type": "range",
+        "value": 0.361,
+        "min": 0,
+        "max": 1,
+        "step": 0.001
+      },
+      {
+        "label": "Grunge Contrast",
+        "type": "range",
+        "value": 3,
+        "min": 1,
+        "max": 20,
+        "step": 0.1
+      },
+      {
+        "label": "Use Triplanar",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Triplanar Invert",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Triplanar Tile",
+        "type": "range",
+        "value": 0.07,
+        "min": 0,
+        "max": 1,
+        "step": 0.001
+      },
+      {
+        "label": "Triplanar Offset",
+        "type": "range",
+        "value": 0.391,
+        "min": 0,
+        "max": 1,
+        "step": 0.001
+      },
+      {
+        "label": "Triplanar Contrast",
+        "type": "range",
+        "value": 10.7,
+        "min": 1,
+        "max": 20,
+        "step": 0.1
+      },
+      {
+        "label": "Limit Masks with Height",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Height Invert",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Height Offset",
+        "type": "range",
+        "value": -0.43,
+        "min": -1,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "label": "Height Contrast",
+        "type": "range",
+        "value": 1,
+        "min": 1,
+        "max": 20,
+        "step": 0.1
+      },
+      {
+        "label": "Use Triplanar 2",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Triplanar 2 Invert",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Triplanar 2 Tile",
+        "type": "range",
+        "value": 0.143,
+        "min": 0,
+        "max": 1,
+        "step": 0.001
+      },
+      {
+        "label": "Triplanar 2 Offset",
+        "type": "range",
+        "value": 0.03,
+        "min": 0,
+        "max": 1,
+        "step": 0.001
+      },
+      {
+        "label": "Triplanar 2 Contrast",
+        "type": "range",
+        "value": 1,
+        "min": 1,
+        "max": 20,
+        "step": 0.1
+      },
+      {
+        "label": "Use VertexPaint",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "VP Width",
+        "type": "range",
+        "value": 0.3,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "label": "VP Contrast",
+        "type": "range",
+        "value": 1.63,
+        "min": 1,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "label": "VP Mask Tile",
+        "type": "range",
+        "value": 0.1,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "label": "VP Mask Offset",
+        "type": "range",
+        "value": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "label": "VP Mask Contrast",
+        "type": "range",
+        "value": 1,
+        "min": 1,
+        "max": 20,
+        "step": 0.1
+      },
+      {
+        "label": "Use Dirt",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Dirt Color",
+        "type": "color",
+        "value": "#000000"
+      },
+      {
+        "label": "Invert Dirt Height",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Dirt Tile",
+        "type": "range",
+        "value": 0.01,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "label": "Dirt Offset",
+        "type": "range",
+        "value": 0.14,
+        "min": -1,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "label": "Dirt Contrast",
+        "type": "range",
+        "value": 2.42,
+        "min": 1,
+        "max": 10,
+        "step": 0.01
+      },
+      {
+        "label": "Limit Dirt with Height",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Dirt Height Invert",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Dirt Height Offset",
+        "type": "range",
+        "value": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "label": "Dirt Height Contrast",
+        "type": "range",
+        "value": 1,
+        "min": 1,
+        "max": 20,
+        "step": 0.1
+      }
+    ]
+  },
+  {
+    "id": "obj-1756460541283",
+    "name": "New Object 3",
+    "collapsed": true,
+    "settings": [
+      {
+        "label": "MultiMaksIndex",
+        "type": "number",
+        "value": 0,
+        "min": 0,
+        "max": 255,
+        "step": 1
+      },
+      {
+        "label": "Use Grunge",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Grunge Invert",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Grunge Offset",
+        "type": "range",
+        "value": 0.361,
+        "min": 0,
+        "max": 1,
+        "step": 0.001
+      },
+      {
+        "label": "Grunge Contrast",
+        "type": "range",
+        "value": 3,
+        "min": 1,
+        "max": 20,
+        "step": 0.1
+      },
+      {
+        "label": "Use Triplanar",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Triplanar Invert",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Triplanar Tile",
+        "type": "range",
+        "value": 0.07,
+        "min": 0,
+        "max": 1,
+        "step": 0.001
+      },
+      {
+        "label": "Triplanar Offset",
+        "type": "range",
+        "value": 0.391,
+        "min": 0,
+        "max": 1,
+        "step": 0.001
+      },
+      {
+        "label": "Triplanar Contrast",
+        "type": "range",
+        "value": 10.7,
+        "min": 1,
+        "max": 20,
+        "step": 0.1
+      },
+      {
+        "label": "Limit Masks with Height",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Height Invert",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Height Offset",
+        "type": "range",
+        "value": -0.43,
+        "min": -1,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "label": "Height Contrast",
+        "type": "range",
+        "value": 1,
+        "min": 1,
+        "max": 20,
+        "step": 0.1
+      },
+      {
+        "label": "Use Triplanar 2",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Triplanar 2 Invert",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Triplanar 2 Tile",
+        "type": "range",
+        "value": 0.143,
+        "min": 0,
+        "max": 1,
+        "step": 0.001
+      },
+      {
+        "label": "Triplanar 2 Offset",
+        "type": "range",
+        "value": 0.03,
+        "min": 0,
+        "max": 1,
+        "step": 0.001
+      },
+      {
+        "label": "Triplanar 2 Contrast",
+        "type": "range",
+        "value": 1,
+        "min": 1,
+        "max": 20,
+        "step": 0.1
+      },
+      {
+        "label": "Use VertexPaint",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "VP Width",
+        "type": "range",
+        "value": 0.3,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "label": "VP Contrast",
+        "type": "range",
+        "value": 1.63,
+        "min": 1,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "label": "VP Mask Tile",
+        "type": "range",
+        "value": 0.1,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "label": "VP Mask Offset",
+        "type": "range",
+        "value": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "label": "VP Mask Contrast",
+        "type": "range",
+        "value": 1,
+        "min": 1,
+        "max": 20,
+        "step": 0.1
+      },
+      {
+        "label": "Use Dirt",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Dirt Color",
+        "type": "color",
+        "value": "#000000"
+      },
+      {
+        "label": "Invert Dirt Height",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Dirt Tile",
+        "type": "range",
+        "value": 0.01,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "label": "Dirt Offset",
+        "type": "range",
+        "value": 0.14,
+        "min": -1,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "label": "Dirt Contrast",
+        "type": "range",
+        "value": 2.42,
+        "min": 1,
+        "max": 10,
+        "step": 0.01
+      },
+      {
+        "label": "Limit Dirt with Height",
+        "type": "checkbox",
+        "value": true
+      },
+      {
+        "label": "Dirt Height Invert",
+        "type": "checkbox",
+        "value": false
+      },
+      {
+        "label": "Dirt Height Offset",
+        "type": "range",
+        "value": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "label": "Dirt Height Contrast",
+        "type": "range",
+        "value": 1,
+        "min": 1,
+        "max": 20,
+        "step": 0.1
+      }
+    ]
+  }
+]

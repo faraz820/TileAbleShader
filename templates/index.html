@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Multi-Object Shader Web UI</title>
+    <style>
+        :root {
+            --bg-color: #2d2d2d;
+            --panel-bg: #3c3c3c;
+            --panel-header-bg: #4a4a4a;
+            --text-color: #e0e0e0;
+            --border-color: #555;
+            --highlight-color: #5a9ced;
+            --button-bg: #5a9ced;
+            --button-text: #ffffff;
+            --danger-color: #e57373;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg-color); color: var(--text-color); margin: 0; padding: 2em; }
+        .main-container { max-width: 1000px; margin: auto; }
+        h1 { text-align: center; font-weight: 300; margin-bottom: 20px; }
+
+        .global-controls { display: flex; gap: 10px; padding: 15px; background: var(--panel-bg); border-radius: 8px 8px 0 0; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; align-items: center; }
+        .btn { background: var(--button-bg); color: var(--button-text); border: none; padding: 8px 15px; font-size: 0.9em; border-radius: 5px; cursor: pointer; transition: background-color 0.2s, filter 0.2s; }
+        .btn:hover { filter: brightness(1.1); }
+        .btn.btn-secondary { background-color: #6c757d; }
+        .btn.btn-danger { background-color: var(--danger-color); }
+        .btn-small { padding: 6px 10px; font-size: 0.85em; }
+
+        .rows-field { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; background: #2b2b2b; border: 1px solid var(--border-color); border-radius: 6px; }
+        .rows-field label { font-size: 0.9em; color: #ddd; }
+        .rows-field input[type="number"] { width: 70px; background: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 4px; padding: 4px 6px; }
+        .rows-field .hint { font-size: 0.85em; color: #aaa; }
+
+        #objects-container { display: flex; flex-direction: column; gap: 15px; margin-top: 15px; }
+        .object-panel { background: var(--panel-bg); border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); border: 1px solid transparent; transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s; }
+        .object-panel.dragging { opacity: 0.5; box-shadow: 0 8px 20px rgba(0,0,0,0.5); border-color: var(--highlight-color); }
+        .panel-header { display: flex; align-items: center; gap: 10px; background: var(--panel-header-bg); padding: 8px 12px; border-radius: 8px 8px 0 0; border-bottom: 1px solid var(--border-color); cursor: grab; }
+        .panel-header:active { cursor: grabbing; }
+        .drag-handle { cursor: grab; user-select: none; color: #cfcfcf; font-size: 1.1em; }
+        .drag-handle:active { cursor: grabbing; }
+        .object-name-input { flex-grow: 1; background: none; border: none; color: var(--text-color); font-size: 1.05em; font-weight: 600; padding: 4px; border-radius: 4px; cursor: text; }
+        .object-name-input:focus { background: var(--bg-color); outline: 1px solid var(--highlight-color); }
+        .settings-panel { padding: 15px; }
+        .setting-row { display: grid; grid-template-columns: 2fr 3fr 1fr 40px; align-items: center; gap: 15px; padding: 6px 0; border-bottom: 1px solid #4a4a4a; }
+        .settings-panel .setting-row:last-child { border-bottom: none; }
+        label { font-size: 0.9em; }
+        input[type="range"] { width: 100%; cursor: pointer; }
+        input[type="number"] { width: 80px; background: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 4px; padding: 5px; text-align: right; }
+        input[type="color"] { width: 100%; height: 28px; background: transparent; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; }
+        input[type="checkbox"] { transform: scale(1.1); }
+        .value-display { font-family: "Menlo", "Consolas", monospace; font-size: 0.9em; text-align: right; }
+        .color-swatch { width: 24px; height: 24px; border: 1px solid var(--border-color); border-radius: 4px; justify-self: center; }
+
+        .toggle-collapse { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: transparent; border: 1px solid transparent; border-radius: 4px; color: var(--text-color); cursor: pointer; user-select: none; }
+        .toggle-collapse:hover { border-color: var(--border-color); background: #00000022; }
+        .toggle-collapse .chevron { display: inline-block; transition: transform 120ms ease; }
+        .object-panel.collapsed .settings-panel { display: none; }
+        .object-panel.collapsed .toggle-collapse .chevron { transform: rotate(-90deg); }
+
+        .output-wrapper { margin-top: 25px; padding: 20px; background: var(--panel-bg); border-radius: 8px; }
+        #output-container { display: none; margin-top: 20px; }
+        #output-container h3 { margin: 0 0 10px 0; font-weight: 400; font-size: 1em; color: #aaa; text-align: center; }
+
+        /* Preview toolbar */
+        .preview-toolbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; }
+        .preview-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .select, .checkbox { background: #2b2b2b; border: 1px solid var(--border-color); color: var(--text-color); border-radius: 6px; padding: 6px 8px; }
+        .checkbox { display: inline-flex; align-items: center; gap: 6px; }
+        .preview-info { color: #aaa; font-size: 0.9em; }
+
+        /* Side-by-side labels + preview */
+        .texture-output { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: stretch; }
+        .output-labels { min-width: 240px; display: grid; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; background: #2a2a2a; box-sizing: border-box; }
+        .output-labels .label-cell { padding: 6px 8px; border-bottom: 1px solid #3e3e3e; display: flex; align-items: center; font-size: 0.9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+        .output-labels .label-cell:last-child { border-bottom: none; }
+        .output-labels .label-cell:hover { background: #3a3a3a; }
+
+        /* Preview pane with checkerboard background */
+        .preview-pane { position: relative; border: 1px solid var(--border-color); border-radius: 6px; overflow: auto; background:
+            linear-gradient(45deg, #3b3b3b 25%, transparent 25%) -8px 0/16px 16px,
+            linear-gradient(45deg, transparent 75%, #3b3b3b 75%) -8px 0/16px 16px,
+            linear-gradient(45deg, transparent 25%, #3b3b3b 25%) 0 0/16px 16px,
+            linear-gradient(45deg, #3b3b3b 75%, transparent 75%) 0 0/16px 16px;
+        }
+        canvas { display: block; }
+        #preview-canvas { image-rendering: pixelated; }
+        #overlay-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+        /* Modal */
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 9999; }
+        .modal-backdrop.show { display: flex !important; }
+        .modal { background: #333; border: 1px solid var(--border-color); border-radius: 8px; width: min(800px, 92vw); max-height: 90vh; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .modal-header { padding: 12px 16px; border-bottom: 1px solid var(--border-color); background: #3c3c3c; display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { padding: 12px 16px; }
+        .modal-footer { padding: 12px 16px; border-top: 1px solid var(--border-color); display: flex; gap: 8px; justify-content: flex-end; }
+        .modal h3 { margin: 0; font-weight: 500; }
+        .modal textarea { width: 100%; height: 300px; background: #222; color: #eee; border: 1px solid #555; border-radius: 6px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 12px; resize: vertical; }
+        .error { color: #ff8686; margin-top: 8px; white-space: pre-wrap; }
+        .muted { color: #aaa; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <h1>Multi-Object Shader UI</h1>
+
+        <div class="global-controls">
+            <button id="add-object-btn" class="btn" type="button">Add Default</button>
+            <button id="add-from-json-btn" class="btn" type="button">Add From JSON</button>
+
+            <div class="rows-field">
+                <label for="row-capacity-input">Rows (capacity)</label>
+                <input id="row-capacity-input" type="number" min="1" step="1" value="100">
+                <span class="hint">1 row = 4 px • height: <span id="row-capacity-px">400px</span></span>
+            </div>
+
+            <button id="reset-all-btn" class="btn btn-secondary" type="button">Reset All</button>
+        </div>
+
+        <div id="objects-container"></div>
+
+        <div class="output-wrapper">
+            <div class="preview-toolbar">
+                <div class="preview-controls">
+                    <button id="generate-btn" class="btn" type="button">Generate Preview</button>
+                    <button id="download-btn" class="btn" type="button">Download PNG</button>
+
+                    <label class="select">
+                        Zoom:
+                        <select id="zoom-select">
+                            <option value="fit">Fit</option>
+                            <option value="1">1x</option>
+                            <option value="2">2x</option>
+                            <option value="4">4x</option>
+                            <option value="8">8x</option>
+                        </select>
+                    </label>
+
+                    <label class="checkbox">
+                        <input type="checkbox" id="toggle-grid" checked>
+                        Show grid
+                    </label>
+                </div>
+                <div class="toolbar-right preview-info" id="preview-info">UV: —, — • Row: — • Col: —</div>
+            </div>
+
+            <div id="output-container">
+                <div id="texture-output" class="texture-output">
+                    <div id="output-labels" class="output-labels"></div>
+                    <div id="preview-pane" class="preview-pane">
+                        <canvas id="preview-canvas"></canvas>
+                        <canvas id="overlay-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import JSON Modal -->
+    <div id="json-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>New Object From JSON</h3>
+                <button id="json-close-btn" class="btn btn-secondary btn-small" type="button">Close</button>
+            </div>
+            <div class="modal-body">
+                <p class="muted">Paste JSON from Unity or labels-based JSON. Supports:
+                    <br>- { "name", "properties": { "_UseGrunge": 1, "_GrungeOffset": 0.361, "_DirtColor": "#000000", ... } }
+                    <br>- { "name", "properties": { "Use Grunge": true, "Grunge Offset": 0.361, ... } }
+                    <br>- { "name", "properties": { "keys":[...], "values":[...] } } (Unity SerializableDict)
+                    <br>- { "name", "settings": [ { "label": "Use Grunge", "value": true }, ... ] }
+                </p>
+                <textarea id="json-textarea" placeholder='{"name":"Floor","properties":{"Use Grunge":1,"Grunge Offset":0.361,"Dirt Color":"#000000"}}'></textarea>
+                <div id="json-error" class="error"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="json-import-btn" class="btn" type="button">Import</button>
+                <button id="json-cancel-btn" class="btn btn-secondary" type="button">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Defaults injected by Flask -->
+    <script>
+        const initialObjectsData = JSON.parse('{{ initial_objects_json | safe }}');
+        const defaultSettingsData = JSON.parse('{{ default_settings_json | safe }}');
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const BLOCK_SIZE = 4;
+            const ROW_CAPACITY_LS_KEY = 'row_capacity_v1';
+
+            // --- DOM ---
+            const objectsContainer = document.getElementById('objects-container');
+            const generateBtn = document.getElementById('generate-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const outputContainer = document.getElementById('output-container');
+            const outputLabels = document.getElementById('output-labels');
+            const previewPane = document.getElementById('preview-pane');
+            const previewCanvas = document.getElementById('preview-canvas');
+            const overlayCanvas = document.getElementById('overlay-canvas');
+            const zoomSelect = document.getElementById('zoom-select');
+            const toggleGrid = document.getElementById('toggle-grid');
+            const infoBar = document.getElementById('preview-info');
+
+            const addObjectBtn = document.getElementById('add-object-btn');
+            const addFromJsonBtn = document.getElementById('add-from-json-btn');
+            const resetAllBtn = document.getElementById('reset-all-btn');
+            const rowCapacityInput = document.getElementById('row-capacity-input');
+            const rowCapacityPx = document.getElementById('row-capacity-px');
+
+            // Modal
+            const modalBackdrop = document.getElementById('json-modal-backdrop');
+            const modalTextarea = document.getElementById('json-textarea');
+            const modalError = document.getElementById('json-error');
+            const modalImportBtn = document.getElementById('json-import-btn');
+            const modalCancelBtn = document.getElementById('json-cancel-btn');
+            const modalCloseBtn = document.getElementById('json-close-btn');
+
+            // --- State ---
+            let objectsState = [];
+            let draggedItem = null;
+            let dragStartFromHeader = false;
+
+            // Generation outputs
+            let textureCanvas = null; // offscreen full-resolution canvas
+            let rowsTotal = 0;
+            let numSettings = 0;
+
+            // Preview state
+            let zoomMode = 'fit';
+            let zoomScale = 1;
+            let hoveredRow = null;
+            let hoveredCol = null;
+
+            // Row capacity (persisted locally)
+            let rowCapacity = parseInt(localStorage.getItem(ROW_CAPACITY_LS_KEY) || '100', 10);
+            if (!Number.isFinite(rowCapacity) || rowCapacity < 1) rowCapacity = 100;
+            rowCapacityInput.value = rowCapacity;
+            rowCapacityPx.textContent = (rowCapacity * BLOCK_SIZE) + 'px';
+
+            // --- Utilities ---
+            const deepCopy = (x) => JSON.parse(JSON.stringify(x));
+            const escapeHTML = (str) => String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+            const debounce = (fn, d=250) => { let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), d); }; };
+
+            function ensureStateShape(list) {
+                return (list || []).map(o => ({
+                    id: o.id || `obj-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,
+                    name: o.name || 'Object',
+                    collapsed: o.collapsed ?? false,
+                    settings: Array.isArray(o.settings) ? o.settings : deepCopy(defaultSettingsData),
+                }));
+            }
+
+            function toPlainPropsDict(props) {
+                if (!props || typeof props !== 'object' || Array.isArray(props)) return {};
+                if (Array.isArray(props.keys) && Array.isArray(props.values) && props.keys.length === props.values.length) {
+                    const out = {};
+                    for (let i = 0; i < props.keys.length; i++) out[String(props.keys[i])] = props.values[i];
+                    return out;
+                }
+                return props;
+            }
+
+            function normalizeColor(v) {
+                if (typeof v === 'string') {
+                    const hex = v.trim();
+                    if (/^#([0-9a-f]{6})$/i.test(hex)) return hex;
+                    const m = hex.match(/rgba?\s*KATEX_INLINE_OPEN\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)(?:\s*,\s*([0-9.]+))?\s*KATEX_INLINE_CLOSE/i);
+                    if (m) {
+                        const r = Math.round(Math.max(0, Math.min(1, parseFloat(m[1]))) * 255);
+                        const g = Math.round(Math.max(0, Math.min(1, parseFloat(m[2]))) * 255);
+                        const b = Math.round(Math.max(0, Math.min(1, parseFloat(m[3]))) * 255);
+                        return "#" + [r,g,b].map(n => n.toString(16).padStart(2,'0')).join('');
+                    }
+                } else if (v && typeof v === 'object') {
+                    if (Array.isArray(v) && v.length >= 3) {
+                        const r = Math.round(Math.max(0, Math.min(1, Number(v[0]))) * 255);
+                        const g = Math.round(Math.max(0, Math.min(1, Number(v[1]))) * 255);
+                        const b = Math.round(Math.max(0, Math.min(1, Number(v[2]))) * 255);
+                        return "#" + [r,g,b].map(n => n.toString(16).padStart(2,'0')).join('');
+                    }
+                    if ('r' in v && 'g' in v && 'b' in v) {
+                        const r = Math.round(Math.max(0, Math.min(1, Number(v.r))) * 255);
+                        const g = Math.round(Math.max(0, Math.min(1, Number(v.g))) * 255);
+                        const b = Math.round(Math.max(0, Math.min(1, Number(v.b))) * 255);
+                        return "#" + [r,g,b].map(n => n.toString(16).padStart(2,'0')).join('');
+                    }
+                }
+                return "#000000";
+            }
+
+            const UNITY_TO_LABEL = {
+                "_UseGrunge": "Use Grunge",
+                "_GrungeInvert": "Grunge Invert",
+                "_GrungeOffset": "Grunge Offset",
+                "_GrungeContrast": "Grunge Contrast",
+                "_UseTriplanar": "Use Triplanar",
+                "_TriplanarInvert": "Triplanar Invert",
+                "_TriplanarTile": "Triplanar Tile",
+                "_TriplanarOffset": "Triplanar Offset",
+                "_TriplanarContrast": "Triplanar Contrast",
+                "_LimitMasksWithHeight": "Limit Masks with Height",
+                "_HeightInvert": "Height Invert",
+                "_HeightOffset": "Height Offset",
+                "_HeightContrast": "Height Contrast",
+                "_UseTriplanar2": "Use Triplanar 2",
+                "_Triplanar2Invert": "Triplanar 2 Invert",
+                "_Triplanar2Tile": "Triplanar 2 Tile",
+                "_Triplanar2Offset": "Triplanar 2 Offset",
+                "_Triplanar2Contrast": "Triplanar 2 Contrast",
+                "_UseVertexPaint": "Use VertexPaint",
+                "_VPWidth": "VP Width",
+                "_VPContrast": "VP Contrast",
+                "_VPMaskTile": "VP Mask Tile",
+                "_VPMaskOffset": "VP Mask Offset",
+                "_VPMaskContrast": "VP Mask Contrast",
+                "_UseDirt": "Use Dirt",
+                "_DirtColor": "Dirt Color",
+                "_InvertDirtHeight": "Invert Dirt Height",
+                "_DirtTile": "Dirt Tile",
+                "_DirtOffset": "Dirt Offset",
+                "_DirtContrast": "Dirt Contrast",
+                "_LimitDirtWithHeight": "Limit Dirt with Height",
+                "_DirtHeightInvert": "Dirt Height Invert",
+                "_DirtHeightOffset": "Dirt Height Offset",
+                "_DirtHeightContrast": "Dirt Height Contrast",
+            };
+
+            async function loadFromServer() {
+                const res = await fetch('/api/state', { cache: 'no-store' });
+                if (!res.ok) throw new Error('load failed');
+                const data = await res.json();
+                return ensureStateShape(data);
+            }
+            const saveToServer = debounce(() => {
+                fetch('/api/state', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(objectsState),
+                }).catch(()=>{});
+            }, 250);
+
+            // --- Import helpers ---
+            function buildSettingsFromDict(props) {
+                props = toPlainPropsDict(props);
+                const settings = deepCopy(defaultSettingsData);
+                const labelIndex = new Map(settings.map((s, i) => [s.label, i]));
+
+                for (const [rawKey, rawVal] of Object.entries(props || {})) {
+                    const label = UNITY_TO_LABEL[rawKey] || rawKey;
+                    if (!labelIndex.has(label)) continue;
+
+                    const idx = labelIndex.get(label);
+                    const def = settings[idx];
+                    let v = rawVal;
+
+                    if (def.type === 'checkbox') {
+                        if (typeof v === 'string') {
+                            const s = v.trim().toLowerCase();
+                            v = (s === '1' || s === 'true');
+                        } else {
+                            v = !!Number(v);
+                        }
+                    } else if (def.type === 'color') {
+                        v = normalizeColor(v);
+                    } else {
+                        if (typeof v === 'string') v = v.replace(',', '.');
+                        v = Number(v);
+                        if (!isFinite(v)) continue;
+                    }
+                    settings[idx].value = v;
+                }
+                return settings;
+            }
+
+            function createObjectFromJson(any) {
+                if (typeof any !== 'object' || any === null) throw new Error('JSON must be an object');
+                const name = typeof any.name === 'string' ? any.name : 'Imported Material';
+
+                if (Array.isArray(any.settings)) {
+                    const dict = {};
+                    for (const s of any.settings) {
+                        if (s && typeof s.label === 'string') dict[s.label] = s.value;
+                    }
+                    return { id: `obj-${Date.now()}-${Math.random().toString(36).slice(2,6)}`, name, collapsed: false, settings: buildSettingsFromDict(dict) };
+                }
+                if (any.properties && typeof any.properties === 'object') {
+                    const plain = toPlainPropsDict(any.properties);
+                    return { id: `obj-${Date.now()}-${Math.random().toString(36).slice(2,6)}`, name, collapsed: false, settings: buildSettingsFromDict(plain) };
+                }
+                return { id: `obj-${Date.now()}-${Math.random().toString(36).slice(2,6)}`, name, collapsed: false, settings: buildSettingsFromDict(any) };
+            }
+
+            // --- UI rendering ---
+            function getControlHTML(setting, objId, idx) {
+                const id = `control-${objId}-${idx}`;
+                if (setting.type === 'checkbox') return `<input type="checkbox" id="${id}" class="control" ${setting.value ? 'checked' : ''}><span></span>`;
+                if (setting.type === 'color') return `<input type="color" id="${id}" class="control" value="${setting.value}"><span></span>`;
+                const valueDisplay = (setting.type === 'range') ? `<span class="value-display">${parseFloat(setting.value).toFixed(3)}</span>` : `<span class="value-display">${setting.value}</span>`;
+                const minAttr = setting.min !== undefined ? `min="${setting.min}"` : '';
+                const maxAttr = setting.max !== undefined ? `max="${setting.max}"` : '';
+                const stepAttr = setting.step !== undefined ? `step="${setting.step}"` : '';
+                return `<input type="${setting.type}" id="${id}" class="control" value="${setting.value}" ${minAttr} ${maxAttr} ${stepAttr}>${valueDisplay}`;
+            }
+
+            // <=1: grayscale by value (unless range crosses 0), >1: red channel
+            function calculateColorForSetting(setting) {
+                if (setting.type === 'checkbox') {
+                    return setting.value ? '#FFFFFF' : '#000000';
+                }
+                if (setting.type === 'color') {
+                    return setting.value;
+                }
+
+                const v = Number(setting.value);
+                if (!isFinite(v)) return 'rgb(0,0,0)';
+
+                const hasMin = setting.min !== undefined && setting.min !== null;
+                const hasMax = setting.max !== undefined && setting.max !== null;
+                const min = hasMin ? Number(setting.min) : undefined;
+                const max = hasMax ? Number(setting.max) : undefined;
+
+                // If range starts at 1 or higher, or the actual value > 1 => use red channel
+                if ((isFinite(min) && min >= 1) || v > 1) {
+                    const r = Math.max(0, Math.min(255, Math.round(v)));
+                    return `rgb(${r}, 0, 0)`;
+                }
+
+                // If the range crosses 0 (e.g., -1..1), map to 0..1 by normalization (clamped)
+                if (isFinite(min) && isFinite(max) && min < 0 && max > 0) {
+                    const normalized = (v - min) / (max - min);
+                    const g = Math.max(0, Math.min(1, normalized));
+                    const gray = Math.round(g * 255);
+                    return `rgb(${gray}, ${gray}, ${gray})`;
+                }
+
+                // Default: treat value itself as 0..1 grayscale
+                const g = Math.max(0, Math.min(1, v));
+                const gray = Math.round(g * 255);
+                return `rgb(${gray}, ${gray}, ${gray})`;
+            }
+
+            function renderAllObjects() {
+                objectsContainer.innerHTML = '';
+                objectsState.forEach((obj) => {
+                    const panel = document.createElement('div');
+                    panel.className = 'object-panel' + (obj.collapsed ? ' collapsed' : '');
+                    panel.dataset.id = obj.id;
+                    panel.draggable = false;
+
+                    const settingsHTML = obj.settings.map((s, idx) => `
+                        <div class="setting-row" data-type="${s.type}" data-setting-index="${idx}">
+                            <label for="control-${obj.id}-${idx}">${s.label}</label>
+                            ${getControlHTML(s, obj.id, idx)}
+                            <div class="color-swatch" style="background-color: ${calculateColorForSetting(s)};"></div>
+                        </div>
+                    `).join('');
+
+                    panel.innerHTML = `
+                        <div class="panel-header">
+                            <button class="toggle-collapse" aria-label="Collapse/Expand" aria-expanded="${!obj.collapsed}" title="${obj.collapsed ? 'Expand' : 'Collapse'}">
+                                <span class="chevron">▾</span>
+                            </button>
+                            <span class="drag-handle" title="Drag to reorder">⠿</span>
+                            <input type="text" class="object-name-input" value="${escapeHTML(obj.name)}" placeholder="Object Name">
+                            <button class="btn btn-secondary btn-small" data-action="reset" type="button">Reset</button>
+                            <button class="btn btn-danger btn-small" data-action="delete" type="button">Delete</button>
+                        </div>
+                        <div class="settings-panel">${settingsHTML}</div>
+                    `;
+                    objectsContainer.appendChild(panel);
+                });
+            }
+
+            // --- UV helpers ---
+            function computeFirstCellUV(rowIndex, rows, settingsCount) {
+                if (!rows || !settingsCount) return { u: NaN, v: NaN };
+                const u = 0.5 / settingsCount;
+                const v = 1 - ((rowIndex + 0.5) / rows);
+                return { u, v };
+            }
+
+            // --- Generate full-res texture (offscreen) ---
+            function generateTexture() {
+                const numObjects = objectsState.length;
+                if (numObjects === 0) { outputContainer.style.display = 'none'; textureCanvas = null; return; }
+
+                rowsTotal = Math.max(rowCapacity, numObjects);
+                numSettings = (objectsState[0]?.settings?.length) || (defaultSettingsData?.length) || 0;
+
+                // Build offscreen canvas
+                const tex = document.createElement('canvas');
+                tex.width = Math.max(1, numSettings) * BLOCK_SIZE;
+                tex.height = Math.max(1, rowsTotal) * BLOCK_SIZE;
+                const tctx = tex.getContext('2d');
+
+                // Fill background black (optional)
+                tctx.fillStyle = '#000';
+                tctx.fillRect(0, 0, tex.width, tex.height);
+
+                // Draw object rows
+                objectsState.forEach((obj, row) => {
+                    obj.settings.forEach((setting, col) => {
+                        tctx.fillStyle = calculateColorForSetting(setting);
+                        tctx.fillRect(col * BLOCK_SIZE, row * BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
+                    });
+                });
+
+                textureCanvas = tex;
+                outputContainer.style.display = 'block';
+
+                // Build labels aligned to rowsTotal
+                buildLabels(rowsTotal, numSettings);
+
+                // Draw preview at current zoom
+                updatePreview();
+            }
+
+            function buildLabels(rows, settingsCount) {
+                outputLabels.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+                outputLabels.innerHTML = objectsState.map((o, i) => {
+                    const uv = computeFirstCellUV(i, rows, settingsCount);
+                    const uStr = isFinite(uv.u) ? uv.u.toFixed(6) : '—';
+                    const vStr = isFinite(uv.v) ? uv.v.toFixed(6) : '—';
+                    const name = escapeHTML(o.name);
+                    return `<div class="label-cell" style="grid-row:${i + 1} / span 1" data-row="${i}" title="${name} (${uStr}, ${vStr})">${name} (${uStr}, ${vStr})</div>`;
+                }).join('');
+                alignLabelsToPreview();
+            }
+
+            // --- Preview drawing ---
+            function getFitScale() {
+                if (!textureCanvas) return 1;
+                const paneWidth = previewPane.clientWidth || 1;
+                const texWidth = textureCanvas.width;
+                const scale = Math.floor(paneWidth / texWidth);
+                return Math.max(1, scale);
+            }
+
+            function updatePreview() {
+                if (!textureCanvas) return;
+
+                // Compute zoom scale
+                const sel = zoomSelect.value;
+                zoomMode = sel === 'fit' ? 'fit' : 'fixed';
+                zoomScale = (sel === 'fit') ? getFitScale() : Math.max(1, parseInt(sel, 10) || 1);
+
+                // Size preview + overlay canvases
+                const displayW = textureCanvas.width * zoomScale;
+                const displayH = textureCanvas.height * zoomScale;
+
+                previewCanvas.width = displayW;
+                previewCanvas.height = displayH;
+                overlayCanvas.width = displayW;
+                overlayCanvas.height = displayH;
+                overlayCanvas.style.width = displayW + 'px';
+                overlayCanvas.style.height = displayH + 'px';
+
+                const pctx = previewCanvas.getContext('2d');
+                pctx.imageSmoothingEnabled = false;
+                pctx.clearRect(0, 0, displayW, displayH);
+                pctx.drawImage(textureCanvas, 0, 0, displayW, displayH);
+
+                drawOverlay();
+                alignLabelsToPreview();
+            }
+
+            function drawOverlay() {
+                const ctx = overlayCanvas.getContext('2d');
+                ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+                if (toggleGrid.checked) {
+                    const cell = BLOCK_SIZE * zoomScale;
+                    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+                    ctx.lineWidth = 1;
+
+                    for (let x = 0; x <= overlayCanvas.width; x += cell) {
+                        ctx.beginPath();
+                        ctx.moveTo(x + 0.5, 0);
+                        ctx.lineTo(x + 0.5, overlayCanvas.height);
+                        ctx.stroke();
+                    }
+                    for (let y = 0; y <= overlayCanvas.height; y += cell) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, y + 0.5);
+                        ctx.lineTo(overlayCanvas.width, y + 0.5);
+                        ctx.stroke();
+                    }
+                }
+
+                if (hoveredRow != null) {
+                    const cell = BLOCK_SIZE * zoomScale;
+                    const y0 = hoveredRow * cell;
+                    ctx.fillStyle = 'rgba(90,156,237,0.18)';
+                    ctx.fillRect(0, y0, overlayCanvas.width, cell);
+                    ctx.strokeStyle = 'rgba(90,156,237,0.65)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, y0 + 1);
+                    ctx.lineTo(overlayCanvas.width, y0 + 1);
+                    ctx.moveTo(0, y0 + cell - 1);
+                    ctx.lineTo(overlayCanvas.width, y0 + cell - 1);
+                    ctx.stroke();
+                }
+            }
+
+            function alignLabelsToPreview() {
+                const rect = previewCanvas.getBoundingClientRect();
+                if (rect.height > 0) {
+                    outputLabels.style.height = rect.height + 'px';
+                }
+            }
+
+            function updateInfo(x, y) {
+                if (!textureCanvas) { infoBar.textContent = 'UV: —, — • Row: — • Col: —'; return; }
+                const cell = BLOCK_SIZE * zoomScale;
+                const col = Math.floor(x / cell);
+                const row = Math.floor(y / cell);
+                hoveredCol = (col >= 0 && col < numSettings) ? col : null;
+                hoveredRow = (row >= 0 && row < rowsTotal) ? row : null;
+
+                if (hoveredRow == null || hoveredCol == null) {
+                    infoBar.textContent = 'UV: —, — • Row: — • Col: —';
+                    drawOverlay();
+                    return;
+                }
+
+                const u = (hoveredCol + 0.5) / numSettings;
+                const v = 1 - ((hoveredRow + 0.5) / rowsTotal);
+                infoBar.textContent = `UV: ${u.toFixed(6)}, ${v.toFixed(6)} • Row: ${hoveredRow + 1}/${rowsTotal} • Col: ${hoveredCol + 1}/${numSettings}`;
+                drawOverlay();
+            }
+
+            // --- Events: preview hover & labels hover ---
+            previewPane.addEventListener('mousemove', (e) => {
+                const rect = previewCanvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                updateInfo(x, y);
+            });
+            previewPane.addEventListener('mouseleave', () => {
+                hoveredRow = null; hoveredCol = null;
+                infoBar.textContent = 'UV: —, — • Row: — • Col: —';
+                drawOverlay();
+            });
+
+            outputLabels.addEventListener('mousemove', (e) => {
+                const cellEl = e.target.closest('.label-cell');
+                if (!cellEl) return;
+                const i = parseInt(cellEl.dataset.row, 10);
+                if (!Number.isFinite(i)) return;
+                hoveredRow = i;
+                drawOverlay();
+            });
+            outputLabels.addEventListener('mouseleave', () => {
+                hoveredRow = null;
+                drawOverlay();
+            });
+            outputLabels.addEventListener('click', (e) => {
+                const cellEl = e.target.closest('.label-cell');
+                if (!cellEl) return;
+                const i = parseInt(cellEl.dataset.row, 10);
+                const uv = computeFirstCellUV(i, rowsTotal, numSettings);
+                const txt = `${uv.u.toFixed(6)}, ${uv.v.toFixed(6)}`;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(txt).catch(() => {});
+                }
+            });
+
+            // --- Generate + Download ---
+            generateBtn.addEventListener('click', generateTexture);
+            downloadBtn.addEventListener('click', () => {
+                if (!textureCanvas) generateTexture();
+                if (!textureCanvas) return;
+                const link = document.createElement('a');
+                link.download = 'stacked_texture.png';
+                link.href = textureCanvas.toDataURL('image/png');
+                link.click();
+            });
+
+            // Zoom / grid controls
+            zoomSelect.addEventListener('change', () => { updatePreview(); });
+            toggleGrid.addEventListener('change', drawOverlay);
+            window.addEventListener('resize', debounce(() => {
+                if (textureCanvas && zoomSelect.value === 'fit') updatePreview();
+                alignLabelsToPreview();
+            }, 150));
+
+            // --- Object controls & persistence ---
+            addObjectBtn.addEventListener('click', () => {
+                const newObject = {
+                    id: `obj-${Date.now()}`,
+                    name: `New Object ${objectsState.length + 1}`,
+                    collapsed: false,
+                    settings: deepCopy(defaultSettingsData)
+                };
+                objectsState.push(newObject);
+                if (rowCapacity < objectsState.length) {
+                    rowCapacity = objectsState.length;
+                    rowCapacityInput.value = rowCapacity;
+                    rowCapacityPx.textContent = (rowCapacity * BLOCK_SIZE) + 'px';
+                    localStorage.setItem(ROW_CAPACITY_LS_KEY, String(rowCapacity));
+                }
+                renderAllObjects();
+                saveToServer();
+            });
+
+            // Robust modal open/close
+            function openJsonModal(e) {
+                if (e) { e.preventDefault(); e.stopPropagation(); }
+                modalError.textContent = '';
+                modalTextarea.value = '';
+                modalBackdrop.classList.add('show');
+                modalBackdrop.setAttribute('aria-hidden', 'false');
+                modalBackdrop.style.display = 'flex';
+                setTimeout(() => modalTextarea.focus(), 0);
+            }
+            function closeJsonModal() {
+                modalBackdrop.classList.remove('show');
+                modalBackdrop.setAttribute('aria-hidden', 'true');
+                modalBackdrop.style.display = 'none';
+            }
+
+            addFromJsonBtn.addEventListener('click', openJsonModal);
+            modalImportBtn.addEventListener('click', () => {
+                try {
+                    const raw = modalTextarea.value.trim();
+                    if (!raw) throw new Error('Paste JSON first.');
+                    const parsed = JSON.parse(raw);
+                    const obj = createObjectFromJson(parsed);
+                    objectsState.push(obj);
+                    if (rowCapacity < objectsState.length) {
+                        rowCapacity = objectsState.length;
+                        rowCapacityInput.value = rowCapacity;
+                        rowCapacityPx.textContent = (rowCapacity * BLOCK_SIZE) + 'px';
+                        localStorage.setItem(ROW_CAPACITY_LS_KEY, String(rowCapacity));
+                    }
+                    renderAllObjects();
+                    saveToServer();
+                    closeJsonModal();
+                } catch (err) {
+                    modalError.textContent = String(err.message || err);
+                }
+            });
+            modalCancelBtn.addEventListener('click', closeJsonModal);
+            modalCloseBtn.addEventListener('click', closeJsonModal);
+            modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeJsonModal(); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeJsonModal(); });
+
+            resetAllBtn.addEventListener('click', async () => {
+                if (!confirm('Reset all objects and their settings to defaults?')) return;
+                try {
+                    const res = await fetch('/api/reset', { method: 'POST' });
+                    const data = await res.json();
+                    objectsState = ensureStateShape(data.state || []);
+                } catch {
+                    objectsState = ensureStateShape(deepCopy(initialObjectsData));
+                }
+                if (rowCapacity < objectsState.length) {
+                    rowCapacity = objectsState.length;
+                    rowCapacityInput.value = rowCapacity;
+                    rowCapacityPx.textContent = (rowCapacity * BLOCK_SIZE) + 'px';
+                    localStorage.setItem(ROW_CAPACITY_LS_KEY, String(rowCapacity));
+                }
+                renderAllObjects();
+                saveToServer();
+            });
+
+            // Row capacity
+            rowCapacityInput.addEventListener('input', () => {
+                let v = parseInt(rowCapacityInput.value || '1', 10);
+                if (!Number.isFinite(v) || v < 1) v = 1;
+                v = Math.max(v, objectsState.length);
+                rowCapacity = v;
+                rowCapacityInput.value = v;
+                rowCapacityPx.textContent = (rowCapacity * BLOCK_SIZE) + 'px';
+                localStorage.setItem(ROW_CAPACITY_LS_KEY, String(rowCapacity));
+                if (outputContainer.style.display !== 'none') generateTexture();
+            });
+
+            // Inputs: name + settings
+            objectsContainer.addEventListener('input', (e) => {
+                if (!e.target.classList.contains('control') && !e.target.classList.contains('object-name-input')) return;
+                const panel = e.target.closest('.object-panel');
+                const objId = panel.dataset.id;
+                const objIndex = objectsState.findIndex(o => o.id === objId);
+                if (objIndex === -1) return;
+
+                if (e.target.classList.contains('object-name-input')) {
+                    objectsState[objIndex].name = e.target.value;
+                } else {
+                    const row = e.target.closest('.setting-row');
+                    const idx = parseInt(row.dataset.settingIndex);
+                    const setting = objectsState[objIndex].settings[idx];
+                    const type = row.dataset.type;
+                    if (type === 'checkbox') setting.value = e.target.checked;
+                    else if (type === 'range' || type === 'number') setting.value = parseFloat(e.target.value);
+                    else setting.value = e.target.value;
+                    const valueDisplay = row.querySelector('.value-display');
+                    if (valueDisplay) valueDisplay.textContent = (type === 'range')
+                        ? (isFinite(setting.value) ? Number(setting.value).toFixed(3) : setting.value)
+                        : setting.value;
+                    row.querySelector('.color-swatch').style.backgroundColor = calculateColorForSetting(setting);
+                }
+                saveToServer();
+            });
+
+            // Collapse/reset/delete
+            objectsContainer.addEventListener('click', (e) => {
+                const toggleBtn = e.target.closest('.toggle-collapse');
+                if (toggleBtn) {
+                    const panel = toggleBtn.closest('.object-panel');
+                    const objId = panel.dataset.id;
+                    const obj = objectsState.find(o => o.id === objId);
+                    if (obj) {
+                        obj.collapsed = !obj.collapsed;
+                        renderAllObjects();
+                        saveToServer();
+                    }
+                    return;
+                }
+                const button = e.target.closest('button[data-action]');
+                if (!button) return;
+                const action = button.dataset.action;
+                const panel = button.closest('.object-panel');
+                const objId = panel.dataset.id;
+
+                if (action === 'delete') {
+                    if (confirm(`Delete "${panel.querySelector('.object-name-input').value}"?`)) {
+                        objectsState = objectsState.filter(o => o.id !== objId);
+                        if (rowCapacity < objectsState.length) {
+                            rowCapacity = objectsState.length;
+                            rowCapacityInput.value = rowCapacity;
+                            rowCapacityPx.textContent = (rowCapacity * BLOCK_SIZE) + 'px';
+                            localStorage.setItem(ROW_CAPACITY_LS_KEY, String(rowCapacity));
+                        }
+                        renderAllObjects();
+                        saveToServer();
+                    }
+                } else if (action === 'reset') {
+                    const objIndex = objectsState.findIndex(o => o.id === objId);
+                    if (objIndex > -1) {
+                        objectsState[objIndex].settings = deepCopy(defaultSettingsData);
+                        renderAllObjects();
+                        saveToServer();
+                    }
+                }
+            });
+
+            // Drag enable
+            objectsContainer.addEventListener('mousedown', (e) => {
+                if (e.target.matches('input[type="range"]')) e.stopPropagation();
+                const header = e.target.closest('.panel-header');
+                const handle = e.target.closest('.drag-handle');
+                const overInteractive = e.target.closest('input, select, textarea, button, .toggle-collapse');
+                if ((handle || header) && !overInteractive) {
+                    const panel = e.target.closest('.object-panel');
+                    if (panel) { panel.setAttribute('draggable', 'true'); dragStartFromHeader = true; }
+                }
+            });
+            objectsContainer.addEventListener('mouseup', () => {
+                const panel = objectsContainer.querySelector('.object-panel[draggable="true"]:not(.dragging)');
+                if (panel) panel.removeAttribute('draggable');
+                dragStartFromHeader = false;
+            });
+
+            // DnD reorder
+            objectsContainer.addEventListener('dragstart', (e) => {
+                const panel = e.target.closest('.object-panel');
+                if (!panel || !dragStartFromHeader) { e.preventDefault(); return; }
+                draggedItem = panel;
+                if (e.dataTransfer) {
+                    e.dataTransfer.effectAllowed = 'move';
+                    try { e.dataTransfer.setData('text/plain', panel.dataset.id); } catch (err) {}
+                }
+                requestAnimationFrame(() => panel.classList.add('dragging'));
+            });
+            objectsContainer.addEventListener('dragend', () => {
+                if (draggedItem) {
+                    draggedItem.classList.remove('dragging');
+                    draggedItem.removeAttribute('draggable');
+                    draggedItem = null;
+                    const newOrderIds = [...objectsContainer.querySelectorAll('.object-panel')].map(p => p.dataset.id);
+                    objectsState.sort((a, b) => newOrderIds.indexOf(a.id) - newOrderIds.indexOf(b.id));
+                    saveToServer();
+                }
+                dragStartFromHeader = false;
+            });
+            objectsContainer.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const after = getDragAfterElement(objectsContainer, e.clientY);
+                const dragging = document.querySelector('.object-panel.dragging');
+                if (!dragging) return;
+                if (after == null) objectsContainer.appendChild(dragging);
+                else objectsContainer.insertBefore(dragging, after);
+            });
+            function getDragAfterElement(container, y) {
+                const draggables = [...container.querySelectorAll('.object-panel:not(.dragging)')];
+                return draggables.reduce((closest, child) => {
+                    const box = child.getBoundingClientRect();
+                    const offset = y - box.top - box.height / 2;
+                    if (offset < 0 && offset > closest.offset) return { offset, element: child };
+                    else return closest;
+                }, { offset: Number.NEGATIVE_INFINITY }).element;
+            }
+
+            // --- Init ---
+            (async function init() {
+                try { objectsState = await loadFromServer(); }
+                catch { objectsState = ensureStateShape(deepCopy(initialObjectsData)); }
+                if (rowCapacity < objectsState.length) {
+                    rowCapacity = objectsState.length;
+                    rowCapacityInput.value = rowCapacity;
+                    rowCapacityPx.textContent = (rowCapacity * BLOCK_SIZE) + 'px';
+                    localStorage.setItem(ROW_CAPACITY_LS_KEY, String(rowCapacity));
+                }
+                renderAllObjects();
+            })();
+        });
+    </script>
+</body>
+</html>
